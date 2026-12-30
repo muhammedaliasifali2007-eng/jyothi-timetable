@@ -1,0 +1,58 @@
+name: Build iPhone IPA (no Mac needed)
+
+# Builds an UNSIGNED .ipa in the cloud on GitHub's free macOS runner.
+# You then sign + install it on your iPhone from Windows with Sideloadly.
+# No Apple Developer account required (free Apple ID = 7-day builds).
+
+on:
+  workflow_dispatch:        # run it manually from the Actions tab
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Locate the Xcode project
+        run: |
+          echo "--- repo root ---"
+          ls -la
+          echo "--- .xcodeproj files ---"
+          find . -maxdepth 3 -name "*.xcodeproj" -print
+
+      - name: Build the app (unsigned)
+        run: |
+          set -x
+          xcodebuild \
+            -project JyothiTimetable.xcodeproj \
+            -scheme JyothiTimetable \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package the .ipa
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/JyothiTimetable.app"
+          ls -la "$APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry JyothiTimetable.ipa Payload
+          ls -lh JyothiTimetable.ipa
+
+      - name: Upload the .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: JyothiTimetable-ipa
+          path: JyothiTimetable.ipa
+          retention-days: 30
