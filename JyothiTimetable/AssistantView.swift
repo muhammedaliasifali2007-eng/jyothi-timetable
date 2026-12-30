@@ -129,6 +129,7 @@ struct AssistantView: View {
         .frame(maxWidth: .infinity, alignment: msg.isUser ? .trailing : .leading)
     }
 
+    @MainActor
     private func send(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -147,6 +148,7 @@ struct AssistantView: View {
 // MARK: - Rule-based timetable brain (ported from the web version)
 
 enum AssistantBrain {
+    @MainActor
     static func reply(to raw: String, store: TimetableStore) -> String {
         let q = raw.lowercased().trimmingCharacters(in: .whitespaces)
         let now = store.now

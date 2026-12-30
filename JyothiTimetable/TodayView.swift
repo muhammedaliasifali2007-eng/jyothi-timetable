@@ -185,7 +185,7 @@ struct PeriodRow: View {
 
             Circle()
                 .fill(isCurrent ? Theme.gold : Color.white)
-                .stroke(isCurrent ? Theme.navy : Color.gray.opacity(0.3), lineWidth: 2)
+                .overlay(Circle().stroke(isCurrent ? Theme.navy : Color.gray.opacity(0.3), lineWidth: 2))
                 .frame(width: 11, height: 11)
                 .padding(.top, 6)
 

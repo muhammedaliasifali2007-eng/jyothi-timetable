@@ -4,17 +4,18 @@ import SwiftUI
 // MARK: - Period model (Codable so edits can be saved in UserDefaults)
 
 enum PeriodType: String, Codable, CaseIterable {
-    case theory, lab, other, break, lunch
+    // `breakTime` (rawValue "break") — `break` is a keyword and can't be a case name
+    case theory, lab, other, breakTime = "break", lunch
     var label: String {
         switch self {
         case .theory: return "THEORY"
         case .lab: return "LAB"
         case .other: return "SESSION"
-        case .break: return "BREAK"
+        case .breakTime: return "BREAK"
         case .lunch: return "LUNCH"
         }
     }
-    var isBreak: Bool { self == .break || self == .lunch }
+    var isBreak: Bool { self == .breakTime || self == .lunch }
 }
 
 struct Period: Identifiable, Codable, Equatable {
@@ -27,11 +28,10 @@ struct Period: Identifiable, Codable, Equatable {
     var type: PeriodType
 
     func date(on day: Date) -> Date {
-        var cal = Calendar.current
         let parts = start.split(separator: ":").compactMap { Int($0) }
-        var d = cal.date(bySettingHour: parts.first ?? 9, minute: parts.count > 1 ? parts[1] : 0, second: 0, of: day) ?? day
-        _ = cal
-        return d
+        return Calendar.current.date(bySettingHour: parts.first ?? 9,
+                                     minute: parts.count > 1 ? parts[1] : 0,
+                                     second: 0, of: day) ?? day
     }
     func endDate(on day: Date) -> Date {
         let parts = end.split(separator: ":").compactMap { Int($0) }
@@ -86,7 +86,7 @@ enum OfficialTimetable {
         Period(start: start, end: end, code: code, faculty: faculty, room: room, type: type)
     }
     private static func brk(_ s: String, _ e: String) -> Period {
-        Period(start: s, end: e, code: "SHORT BREAK", faculty: "", room: "", type: .break)
+        Period(start: s, end: e, code: "SHORT BREAK", faculty: "", room: "", type: .breakTime)
     }
     private static func lunch(_ s: String, _ e: String) -> Period {
         Period(start: s, end: e, code: "LUNCH BREAK", faculty: "", room: "", type: .lunch)
