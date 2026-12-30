@@ -22,7 +22,9 @@ struct DayInfo {
 final class TimetableStore: ObservableObject {
     @Published var timetable: [Int: [Period]] = OfficialTimetable.byWeekday
     @Published var now: Date = Date()
-    @Published var info: DayInfo
+    // Default value so `self` is fully initialized before init() calls
+    // instance methods (Swift forbids using 'self' in init otherwise).
+    @Published var info: DayInfo = DayInfo(current: nil, next: nil, previous: nil, today: [], nextDayInfo: nil)
     @Published var alertTitle: String = ""
     @Published var alertBody: String = ""
     @Published var showAlert = false
@@ -43,7 +45,7 @@ final class TimetableStore: ObservableObject {
     init() {
         loadTimetable()
         loadSettings()
-        self.info = Self.compute(timetable: timetable, now: Date())
+        info = Self.compute(timetable: timetable, now: Date())
         startTimer()
     }
 
